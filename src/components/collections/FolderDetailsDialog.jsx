@@ -13,6 +13,18 @@ function formatDate(value) {
   return d.toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" })
 }
 
+function formatSize(bytes) {
+  if (!bytes) return "0 B"
+  const units = ["B", "KB", "MB"]
+  let size = bytes
+  let i = 0
+  while (size >= 1024 && i < units.length - 1) {
+    size /= 1024
+    i += 1
+  }
+  return `${size.toFixed(i === 0 ? 0 : 1)} ${units[i]}`
+}
+
 export function FolderDetailsDialog({
   folder,
   prompts = [],
@@ -27,6 +39,11 @@ export function FolderDetailsDialog({
   if (prompts.length > 0) parts.push(`${prompts.length} Prompt${prompts.length !== 1 ? "s" : ""}`)
   if (childFolders.length > 0) parts.push(`${childFolders.length} Folder${childFolders.length !== 1 ? "s" : ""}`)
   const contains = parts.length > 0 ? parts.join(", ") : "Empty"
+  const encoder = new TextEncoder()
+  const size = prompts.reduce(
+    (sum, p) => sum + encoder.encode(p.content || "").length,
+    0
+  )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -49,6 +66,10 @@ export function FolderDetailsDialog({
           <div className="flex items-center gap-3 py-1">
             <span className="w-20 shrink-0 text-muted-foreground">Contains:</span>
             <span className="text-foreground">{contains}</span>
+          </div>
+          <div className="flex items-center gap-3 py-1">
+            <span className="w-20 shrink-0 text-muted-foreground">Size:</span>
+            <span className="text-foreground">{formatSize(size)}</span>
           </div>
           <div className="flex items-center gap-3 py-1">
             <span className="w-20 shrink-0 text-muted-foreground">Created:</span>

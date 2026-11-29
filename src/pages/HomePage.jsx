@@ -8,6 +8,7 @@ import { SortableContext, arrayMove, rectSortingStrategy, verticalListSortingStr
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PromptCardItem } from "@/components/prompt-card"
+import { PromptSkeletons } from "@/components/prompt-skeletons"
 import { SortablePromptCard } from "@/components/sortable-prompt-card"
 import { AddPromptDialog } from "@/components/add-prompt-dialog"
 import { usePromptLoader } from "@/hooks/usePromptLoader"
@@ -595,6 +596,8 @@ export default function HomePage() {
               </p>
             </div>
           </div>
+        ) : initialLoading ? (
+          <PromptSkeletons viewMode={viewMode} />
         ) : viewMode === "grid" ? (
           isCustomSort ? (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

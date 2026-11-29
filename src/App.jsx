@@ -155,7 +155,12 @@ function App() {
             </nav>
           )}
           <main className="flex-1 flex flex-col overflow-hidden min-w-0">
-            <Outlet context={{ sidebarVisible }} />
+            <div
+              key={location.pathname}
+              className="page-enter flex min-h-0 flex-1 flex-col overflow-hidden"
+            >
+              <Outlet context={{ sidebarVisible }} />
+            </div>
           </main>
           <Toaster />
         </div>
