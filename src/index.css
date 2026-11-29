@@ -20,7 +20,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:where([data-theme="cyberpunk"], [data-theme="volt"], [data-theme="ayu-dark"], [data-theme="hive"], [data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]));
+@custom-variant dark (&:where([data-theme="cyberpunk"], [data-theme="volt"], [data-theme="ayu-dark"], [data-theme="hive"], [data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"], [data-theme="vesper"], [data-theme="vercel"]));
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -406,6 +406,70 @@
   --sidebar-ring: #5fb6e8;
 }
 
+/* Vesper — soft black with peach and mint accents. */
+[data-theme="vesper"] {
+  color-scheme: dark;
+  --background: #101010;
+  --foreground: #ffffff;
+  --card: #181818;
+  --card-foreground: #ffffff;
+  --popover: #1c1c1c;
+  --popover-foreground: #ffffff;
+  --primary: #ffc799;
+  --primary-foreground: #101010;
+  --secondary: #242424;
+  --secondary-foreground: #f2f2f2;
+  --muted: #1a1a1a;
+  --muted-foreground: #a0a0a0;
+  --accent: #2a211b;
+  --accent-foreground: #ffc799;
+  --destructive: #ff8080;
+  --destructive-foreground: #101010;
+  --border: #303030;
+  --input: #303030;
+  --ring: #ffc799;
+  --sidebar: #0c0c0c;
+  --sidebar-foreground: #e6e6e6;
+  --sidebar-primary: #ffc799;
+  --sidebar-primary-foreground: #101010;
+  --sidebar-accent: #242424;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #303030;
+  --sidebar-ring: #ffc799;
+}
+
+/* Vercel — pure black with Geist blue and purple. */
+[data-theme="vercel"] {
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #ededed;
+  --card: #0a0a0a;
+  --card-foreground: #ededed;
+  --popover: #111111;
+  --popover-foreground: #ededed;
+  --primary: #0070f3;
+  --primary-foreground: #ffffff;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #ededed;
+  --muted: #111111;
+  --muted-foreground: #878787;
+  --accent: #1c1230;
+  --accent-foreground: #bf7af0;
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
+  --border: #333333;
+  --input: #333333;
+  --ring: #52a8ff;
+  --sidebar: #000000;
+  --sidebar-foreground: #ededed;
+  --sidebar-primary: #0070f3;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1a1a1a;
+  --sidebar-accent-foreground: #ededed;
+  --sidebar-border: #333333;
+  --sidebar-ring: #52a8ff;
+}
+
 * {
   border-color: var(--border);
 }
@@ -644,28 +708,28 @@ html *::after {
 }
 
 /* The new dark themes keep their note tints as low-opacity gels. */
-:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-yellow {
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"], [data-theme="vesper"], [data-theme="vercel"]) .sticky-tint-yellow {
   background: linear-gradient(145deg, rgba(254, 240, 138, 0.12) 0%, rgba(253, 224, 71, 0.08) 100%);
 }
-:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-green {
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"], [data-theme="vesper"], [data-theme="vercel"]) .sticky-tint-green {
   background: linear-gradient(145deg, rgba(134, 239, 172, 0.12) 0%, rgba(74, 222, 128, 0.08) 100%);
 }
-:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-blue {
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"], [data-theme="vesper"], [data-theme="vercel"]) .sticky-tint-blue {
   background: linear-gradient(145deg, rgba(147, 197, 253, 0.12) 0%, rgba(96, 165, 250, 0.08) 100%);
 }
-:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-pink {
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"], [data-theme="vesper"], [data-theme="vercel"]) .sticky-tint-pink {
   background: linear-gradient(145deg, rgba(244, 114, 182, 0.12) 0%, rgba(236, 72, 153, 0.08) 100%);
 }
-:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-purple {
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"], [data-theme="vesper"], [data-theme="vercel"]) .sticky-tint-purple {
   background: linear-gradient(145deg, rgba(192, 132, 252, 0.12) 0%, rgba(168, 85, 247, 0.08) 100%);
 }
-:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-orange {
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"], [data-theme="vesper"], [data-theme="vercel"]) .sticky-tint-orange {
   background: linear-gradient(145deg, rgba(251, 146, 60, 0.12) 0%, rgba(249, 115, 22, 0.08) 100%);
 }
-:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-teal {
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"], [data-theme="vesper"], [data-theme="vercel"]) .sticky-tint-teal {
   background: linear-gradient(145deg, rgba(45, 212, 191, 0.12) 0%, rgba(20, 184, 166, 0.08) 100%);
 }
-:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-rose {
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"], [data-theme="vesper"], [data-theme="vercel"]) .sticky-tint-rose {
   background: linear-gradient(145deg, rgba(251, 113, 133, 0.12) 0%, rgba(244, 63, 94, 0.08) 100%);
 }
 

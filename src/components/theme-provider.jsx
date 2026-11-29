@@ -14,6 +14,8 @@ export const THEMES = [
   "obsidian-ember",
   "midnight-pine",
   "midnight-harbor",
+  "vesper",
+  "vercel",
 ]
 
 export function ThemeProvider({ children, defaultTheme = "volt" }) {
