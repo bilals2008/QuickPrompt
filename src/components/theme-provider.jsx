@@ -16,6 +16,8 @@ export const THEMES = [
   "midnight-harbor",
   "vesper",
   "vercel",
+  "vesper-light",
+  "vercel-light",
 ]
 
 export function ThemeProvider({ children, defaultTheme = "volt" }) {
