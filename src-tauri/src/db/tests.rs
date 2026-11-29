@@ -65,7 +65,7 @@ fn migrated_columns_exist() {
         .map(|r| r.expect("row"))
         .collect();
 
-    for column in ["favorite", "updated_at", "title", "sort_order"] {
+    for column in ["favorite", "updated_at", "title", "sort_order", "use_count", "last_used_at"] {
         assert!(columns.iter().any(|c| c == column), "missing {column}");
     }
 }

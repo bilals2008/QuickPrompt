@@ -394,6 +394,10 @@ export default function Settings() {
   function handleAutoBackup(checked) {
     setAutoBackup(checked)
     api.settings?.set("autoBackup", checked)
+    if (checked && backupSchedule === "off") {
+      setBackupSchedule("daily")
+      api.settings?.set("backupSchedule", "daily")
+    }
   }
 
   function handleBackupSchedule(value) {
@@ -714,6 +718,8 @@ export default function Settings() {
                           <SelectItem value="newest">Newest first</SelectItem>
                           <SelectItem value="oldest">Oldest first</SelectItem>
                           <SelectItem value="alpha">Alphabetical</SelectItem>
+                          <SelectItem value="recent">Recently used</SelectItem>
+                          <SelectItem value="used">Most used</SelectItem>
                           <SelectItem value="custom">Drag & drop</SelectItem>
                         </SelectContent>
                       </Select>

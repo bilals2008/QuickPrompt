@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { SpotlightSearch } from "@/features/spotlight-search/SpotlightSearch"
 import { CommandPalette } from "@/features/command-palette/CommandPalette"
+import { TemplateFillDialog } from "@/components/template-fill-dialog"
 import { WhatsNewProvider } from "@/features/whats-new/WhatsNewProvider"
 import { toast } from "sonner"
 import { api } from "@/lib/api"
@@ -68,6 +69,7 @@ function App() {
       <WhatsNewProvider currentVersion={appVersion}>
         <SpotlightSearch />
         <CommandPalette />
+        <TemplateFillDialog />
         <div ref={containerRef} className="flex h-screen w-full bg-background overflow-hidden">
           {sidebarVisible && (
             <nav className="flex flex-col items-center gap-3 py-4 px-2 border-r border-border/30 bg-sidebar w-14 shrink-0">

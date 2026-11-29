@@ -1,6 +1,7 @@
 // Backup commands (see electron/preload.js `backupAPI` and `electron/backup.js`).
+use chrono::Utc;
 use serde_json::{json, Value};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
 use crate::backup;
@@ -11,25 +12,32 @@ use crate::settings::SettingsStore;
 const PASSPHRASE_KEY: &str = "backupPassphraseEncrypted";
 
 #[tauri::command]
-pub async fn backup_create(
-    app: AppHandle,
-    db_state: State<'_, DbState>,
-    settings: State<'_, SettingsStore>,
-    cipher: State<'_, VaultCipher>,
-) -> Result<Value, String> {
+pub fn backup_create(app: AppHandle) -> Value {
+    create_backup(&app)
+}
+
+/// The manual button and the scheduler share this path so retention, the
+/// passphrase and `lastBackupTime` are handled exactly once.
+pub fn create_backup(app: &AppHandle) -> Value {
+    let db_state = app.state::<DbState>();
+    let settings = app.state::<SettingsStore>();
+    let cipher = app.state::<VaultCipher>();
+
     let backup_dir = settings
         .get("backupLocation", Some(Value::from("")))
         .as_str()
         .unwrap_or_default()
         .to_string();
     if backup_dir.is_empty() || !std::path::Path::new(&backup_dir).exists() {
-        return Ok(json!({ "success": false, "reason": "backup-location-not-set" }));
+        return json!({ "success": false, "reason": "backup-location-not-set" });
     }
     let Some(passphrase) = read_passphrase(&settings, &cipher) else {
-        return Ok(json!({ "success": false, "reason": "passphrase-not-set" }));
+        return json!({ "success": false, "reason": "passphrase-not-set" });
     };
 
-    let db_dir = db::data_dir(&app)?;
+    let Ok(db_dir) = db::data_dir(app) else {
+        return json!({ "success": false, "reason": "data-dir-unavailable" });
+    };
     let created = db_state.with_conn(|conn| {
         backup::create(
             conn,
@@ -41,16 +49,60 @@ pub async fn backup_create(
 
     match created {
         Ok(path) => {
-            settings.set("lastBackupTime", Value::from(backup::now_iso()))?;
+            let _ = settings.set("lastBackupTime", Value::from(backup::now_iso()));
             let keep = settings
                 .get("backupRetention", Some(Value::from(10)))
                 .as_u64()
                 .unwrap_or(10) as usize;
             backup::cleanup_old(std::path::Path::new(&backup_dir), keep);
-            Ok(json!({ "success": true, "path": path }))
+            json!({ "success": true, "path": path })
         }
-        Err(err) => Ok(json!({ "success": false, "reason": err })),
+        Err(err) => json!({ "success": false, "reason": err }),
     }
+}
+
+/// Poll the schedule once a minute. `autoBackup` and `backupSchedule` are
+/// written by Settings but were never read before, so the toggle did nothing.
+pub fn schedule_auto_backup(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_secs(60));
+
+        let enabled = app
+            .state::<SettingsStore>()
+            .get("autoBackup", Some(Value::Bool(false)))
+            .as_bool()
+            .unwrap_or(false);
+        if !enabled {
+            continue;
+        }
+        let schedule = app
+            .state::<SettingsStore>()
+            .get("backupSchedule", Some(Value::from("off")))
+            .as_str()
+            .unwrap_or("off")
+            .to_string();
+        let hours = match schedule.as_str() {
+            "daily" => 24,
+            "weekly" => 24 * 7,
+            "monthly" => 24 * 30,
+            _ => continue,
+        };
+
+        let last = app
+            .state::<SettingsStore>()
+            .get("lastBackupTime", Some(Value::from("")))
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+        let due = chrono::DateTime::parse_from_rfc3339(&last)
+            .map(|at| Utc::now().signed_duration_since(at).num_hours() >= hours)
+            .unwrap_or(true);
+
+        if due {
+            let _ = create_backup(&app);
+        }
+    });
 }
 
 #[tauri::command]

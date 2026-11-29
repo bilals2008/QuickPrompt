@@ -16,6 +16,7 @@ const IMPLEMENTED = {
     createTag: (name) => invoke("prompts_create_tag", { name }),
     searchPrompts: (query) => invoke("prompts_search", { query }),
     toggleFavorite: (id) => invoke("prompts_toggle_favorite", { id }),
+    recordUse: (id) => invoke("prompts_record_use", { id }),
     updatePromptOrder: (updates) => invoke("prompts_update_order", { updates }),
   },
   folders: {

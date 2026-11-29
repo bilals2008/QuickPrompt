@@ -46,6 +46,7 @@ import { useFolders } from "@/hooks/useFolders"
 import { useFolderDisplaySettings } from "@/hooks/useFolderDisplaySettings"
 import { useCardDisplaySettings } from "@/hooks/useCardDisplaySettings"
 import { api } from "@/lib/api"
+import { copyPrompt as copyPromptWithTemplate } from "@/lib/prompt-copy"
 
 export default function CollectionsPage() {
   useOutletContext()
@@ -327,9 +328,8 @@ export default function CollectionsPage() {
     setStatsTick((t) => t + 1)
   }
 
-  const copyPrompt = (text) => {
-    navigator.clipboard.writeText(text)
-    toast.success("Copied")
+  const copyPrompt = async (text, id) => {
+    if (await copyPromptWithTemplate(text, id)) toast.success("Copied")
   }
 
   const toggleFavorite = async (id) => {
@@ -649,7 +649,7 @@ export default function CollectionsPage() {
                       key={prompt.id}
                       prompt={prompt}
                       viewMode="grid"
-                      onCopy={copyPrompt}
+                      onCopy={(content) => copyPrompt(content, prompt.id)}
                       onDelete={(id) => removePromptFromFolder(id)}
                       onToggleFavorite={toggleFavorite}
                       allTags={[]}
@@ -664,7 +664,7 @@ export default function CollectionsPage() {
                     <PromptRow
                       key={prompt.id}
                       prompt={prompt}
-                      onCopy={copyPrompt}
+                      onCopy={(content) => copyPrompt(content, prompt.id)}
                       onRemove={() => removePromptFromFolder(prompt.id)}
                       onToggleFavorite={() => toggleFavorite(prompt.id)}
                     />

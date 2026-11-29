@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS vault_item_folders (
 
 // Older databases predate these columns. Running the ALTERs is idempotent by
 // way of the error being swallowed, exactly like the Electron version.
-const MIGRATIONS: [&str; 16] = [
+const MIGRATIONS: [&str; 18] = [
     "ALTER TABLE prompts ADD COLUMN favorite INTEGER DEFAULT 0",
     "ALTER TABLE prompts ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE prompts ADD COLUMN title TEXT DEFAULT ''",
@@ -112,6 +112,8 @@ const MIGRATIONS: [&str; 16] = [
     "ALTER TABLE folders ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE folders ADD COLUMN appearance TEXT DEFAULT ''",
     "ALTER TABLE vault_folders ADD COLUMN appearance TEXT DEFAULT ''",
+    "ALTER TABLE prompts ADD COLUMN use_count INTEGER DEFAULT 0",
+    "ALTER TABLE prompts ADD COLUMN last_used_at TEXT NOT NULL DEFAULT ''",
 ];
 
 /// Tables the schema owns, in creation order. Used by tests and diagnostics.

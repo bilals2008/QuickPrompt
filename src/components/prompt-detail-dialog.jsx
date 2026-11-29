@@ -16,6 +16,7 @@ import { parseTagsString } from "@/lib/tag-utils"
 import { TAG_CLASS, getTagColor } from "@/lib/tag-colors"
 import { cn } from "@/lib/utils"
 import { api } from "@/lib/api"
+import { copyPrompt } from "@/lib/prompt-copy"
 
 const markdownPlugins = [remarkGfm]
 
@@ -91,7 +92,7 @@ export function PromptDetailDialog({ prompt, open, onOpenChange }) {
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(content)
+      if (!(await copyPrompt(content, prompt.id))) return
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {

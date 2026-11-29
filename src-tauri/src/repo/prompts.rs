@@ -133,6 +133,8 @@ pub fn get_paginated(conn: &Connection, options: PaginatedOptions) -> Result<Val
         "oldest" => "ORDER BY favorite DESC, created_at ASC",
         "alpha" => "ORDER BY favorite DESC, title ASC",
         "custom" => "ORDER BY favorite DESC, sort_order ASC, created_at DESC",
+        "recent" => "ORDER BY favorite DESC, last_used_at DESC, created_at DESC",
+        "used" => "ORDER BY favorite DESC, use_count DESC, created_at DESC",
         _ => "ORDER BY favorite DESC, created_at DESC",
     };
 
@@ -238,6 +240,16 @@ pub fn search(conn: &Connection, query: &str) -> Result<Vec<Value>, String> {
          ORDER BY created_at DESC",
         &[text(&pattern), text(&pattern), text(&pattern), text(pattern)],
     )
+}
+
+pub fn record_use(conn: &Connection, id: &str) -> Result<Value, String> {
+    let now = now_iso();
+    rows::execute(
+        conn,
+        "UPDATE prompts SET use_count = use_count + 1, last_used_at = ? WHERE id = ?",
+        &[text(now), text(id)],
+    )?;
+    Ok(json!({ "success": true }))
 }
 
 pub fn update_order(conn: &Connection, updates: Vec<OrderUpdate>) -> Result<Value, String> {

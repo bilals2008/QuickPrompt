@@ -59,7 +59,8 @@ pub fn run() {
             app.manage(update::UpdateState::new());
 
             tray::build(app.handle())?;
-            register_quick_search(app.handle());
+            register_global_shortcuts(app.handle());
+            commands::backup::schedule_auto_backup(app.handle());
             update::schedule_startup_check(app.handle());
 
             if let Some(window) = app.get_webview_window(window::MAIN_WINDOW) {
@@ -90,6 +91,7 @@ pub fn run() {
             commands::prompts::prompts_create_tag,
             commands::prompts::prompts_search,
             commands::prompts::prompts_toggle_favorite,
+            commands::prompts::prompts_record_use,
             commands::prompts::prompts_update_order,
             commands::folders::folders_create,
             commands::folders::folders_list,
@@ -186,19 +188,23 @@ pub fn run() {
     });
 }
 
-/// The quick-search accelerator opens the window and asks the UI to focus its
-/// search field, as `app:global-search` did under Electron.
-fn register_quick_search(app: &tauri::AppHandle) {
-    let result = app
-        .global_shortcut()
-        .on_shortcut(QUICK_SEARCH_ACCEL, |app, _shortcut, event| {
-            if event.state() == ShortcutState::Pressed {
-                window::show_and_focus(app);
-                window::emit(app, "qp:global-search", None);
-            }
-        });
-    match result {
-        Ok(()) => println!("[Main] Global shortcut registered: {QUICK_SEARCH_ACCEL}"),
-        Err(err) => eprintln!("[Main] Failed to register global shortcut {QUICK_SEARCH_ACCEL}: {err}"),
+/// Both accelerators shown in the tray menu are registered globally, so they
+/// also work while the window is hidden. Tray handlers own the UI actions.
+fn register_global_shortcuts(app: &tauri::AppHandle) {
+    for (accelerator, action) in [
+        (QUICK_SEARCH_ACCEL, "quick-search"),
+        ("CmdOrCtrl+Alt+L", "mini-vault"),
+    ] {
+        let result = app
+            .global_shortcut()
+            .on_shortcut(accelerator, move |app, _shortcut, event| {
+                if event.state() == ShortcutState::Pressed {
+                    tray::handle_menu_event(app, action);
+                }
+            });
+        match result {
+            Ok(()) => println!("[Main] Global shortcut registered: {accelerator}"),
+            Err(err) => eprintln!("[Main] Failed to register global shortcut {accelerator}: {err}"),
+        }
     }
 }

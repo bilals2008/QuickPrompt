@@ -30,6 +30,30 @@ fn prompt(conn: &rusqlite::Connection, title: &str, content: &str, tags: &str) -
 }
 
 #[test]
+fn prompt_usage_drives_recent_and_most_used_sorting() {
+    let (_dir, conn) = setup();
+    let first = prompt(&conn, "A", "first body", "");
+    let second = prompt(&conn, "B", "second body", "");
+
+    prompts::record_use(&conn, first["id"].as_str().unwrap()).expect("record use");
+    let updated = prompts::find(&conn, first["id"].as_str().unwrap())
+        .expect("find")
+        .unwrap();
+    assert_eq!(updated["use_count"], 1);
+    assert!(updated["last_used_at"].as_str().unwrap().ends_with('Z'));
+
+    let recent = prompts::get_paginated(&conn, parse(json!({ "sortOrder": "recent" })))
+        .expect("recent sort");
+    assert_eq!(recent["prompts"][0]["id"], first["id"]);
+
+    let used = prompts::get_paginated(&conn, parse(json!({ "sortOrder": "used" })))
+        .expect("most-used sort");
+    assert_eq!(used["prompts"][0]["id"], first["id"]);
+    assert_ne!(used["prompts"][1]["id"], first["id"]);
+    assert_eq!(second["use_count"], 0);
+}
+
+#[test]
 fn prompts_crud_pagination_and_search() {
     let (_dir, conn) = setup();
     let first = prompt(&conn, "  Alpha  ", "first body", "work");

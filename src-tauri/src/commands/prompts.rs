@@ -60,6 +60,11 @@ pub fn prompts_toggle_favorite(state: State<'_, DbState>, id: String) -> Result<
 }
 
 #[tauri::command]
+pub fn prompts_record_use(state: State<'_, DbState>, id: String) -> Result<Value, String> {
+    state.with_conn(|conn| repo::record_use(conn, &id))
+}
+
+#[tauri::command]
 pub fn prompts_update_order(
     state: State<'_, DbState>,
     updates: Vec<repo::OrderUpdate>,

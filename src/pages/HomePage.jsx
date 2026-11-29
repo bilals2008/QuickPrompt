@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
 import { api } from "@/lib/api"
+import { copyPrompt as copyPromptWithTemplate } from "@/lib/prompt-copy"
 
 const PROMPT_PAGE_SIZE = 100
 
@@ -207,9 +208,9 @@ export default function HomePage() {
     } catch { toast.error("Failed to move") }
   }
 
-  function copyPrompt(text) {
-    navigator.clipboard.writeText(text)
-    if (notifications) toast.success("Copied to clipboard!")
+  async function copyPrompt(text, id) {
+    const copied = await copyPromptWithTemplate(text, id)
+    if (copied && notifications) toast.success("Copied to clipboard!")
   }
 
   async function deletePrompt(id) {
@@ -605,7 +606,7 @@ export default function HomePage() {
                       id={prompt.id}
                       prompt={prompt}
                       viewMode="grid"
-                      onCopy={copyPrompt}
+                      onCopy={(content) => copyPrompt(content, prompt.id)}
                       onDelete={deletePrompt}
                       onToggleFavorite={toggleFavoriteHandler}
                       allTags={allTags}
@@ -635,7 +636,7 @@ export default function HomePage() {
                   key={prompt.id}
                   prompt={prompt}
                   viewMode="grid"
-                  onCopy={copyPrompt}
+                  onCopy={(content) => copyPrompt(content, prompt.id)}
                   onDelete={deletePrompt}
                   onToggleFavorite={toggleFavoriteHandler}
                   allTags={allTags}
@@ -662,7 +663,7 @@ export default function HomePage() {
                     id={prompt.id}
                     prompt={prompt}
                     viewMode="list"
-                    onCopy={copyPrompt}
+                    onCopy={(content) => copyPrompt(content, prompt.id)}
                     onDelete={deletePrompt}
                     onToggleFavorite={toggleFavoriteHandler}
                     allTags={allTags}
@@ -687,7 +688,7 @@ export default function HomePage() {
                 key={prompt.id}
                 prompt={prompt}
                 viewMode="list"
-                onCopy={copyPrompt}
+                onCopy={(content) => copyPrompt(content, prompt.id)}
                 onDelete={deletePrompt}
                 onToggleFavorite={toggleFavoriteHandler}
                 allTags={allTags}

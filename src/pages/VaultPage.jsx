@@ -45,6 +45,7 @@ import { EmptyState } from "@/components/empty-state"
 import { useVaultFolders } from "@/hooks/useVaultFolders"
 import { useFolderDisplaySettings } from "@/hooks/useFolderDisplaySettings"
 import { api } from "@/lib/api"
+import { copySecret as copySecretToClipboard } from "@/lib/clipboard"
 
 function EncryptionNotice() {
   return (
@@ -453,7 +454,7 @@ export default function VaultPage() {
 
   /** Notes have no encrypted secret, so copy their content directly. */
   function copyNote(item) {
-    navigator.clipboard.writeText(item.notes || "")
+    copySecretToClipboard(item.notes || "")
     markCopied(item.id)
     toast.success("Copied to clipboard")
   }
@@ -462,7 +463,7 @@ export default function VaultPage() {
     try {
       const res = await api.vault.copy(id)
       if (res?.success) {
-        navigator.clipboard.writeText(res.value)
+        await copySecretToClipboard(res.value)
         markCopied(id)
         toast.success("Copied to clipboard")
       } else {

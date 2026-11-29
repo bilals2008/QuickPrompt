@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils"
 import { getPromptTitle } from "@/lib/prompt-utils"
 import { parseTagsString } from "@/lib/tag-utils"
 import { api } from "@/lib/api"
+import { copyPrompt } from "@/lib/prompt-copy"
 
 function parseTags(tags) {
   return parseTagsString(tags).map((t) => t.split(":")[0]).filter(Boolean)
@@ -84,9 +85,10 @@ export function SpotlightSearch() {
 
   const handleSelectPrompt = async (prompt) => {
     try {
-      await navigator.clipboard.writeText(prompt.content)
-      toast.success(`Copied "${getPromptTitle(prompt)}" to clipboard!`)
+      const copied = await copyPrompt(prompt.content, prompt.id)
       setOpen(false)
+      if (!copied) return
+      toast.success(`Copied "${getPromptTitle(prompt)}" to clipboard!`)
       if (api.app?.hideWindow) {
         await api.app.hideWindow()
       }

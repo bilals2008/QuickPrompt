@@ -32,6 +32,7 @@ import { THEMES, useTheme } from "@/components/theme-provider.jsx"
 import { getPromptTitle } from "@/lib/prompt-utils"
 import { cn } from "@/lib/utils"
 import { api } from "@/lib/api"
+import { copyPrompt as copyPromptWithTemplate } from "@/lib/prompt-copy"
 
 const MAX_PROMPT_RESULTS = 8
 
@@ -211,8 +212,9 @@ export function CommandPalette() {
 
   const copyPrompt = async (prompt) => {
     try {
-      await navigator.clipboard.writeText(prompt.content)
-      toast.success(`Copied "${getPromptTitle(prompt)}"`)
+      if (await copyPromptWithTemplate(prompt.content, prompt.id)) {
+        toast.success(`Copied "${getPromptTitle(prompt)}"`)
+      }
     } catch {
       toast.error("Failed to copy prompt")
     }
