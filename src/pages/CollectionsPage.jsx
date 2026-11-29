@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useOutletContext } from "react-router-dom"
 import { toast } from "sonner"
 import {
+  IconAdjustmentsHorizontal,
   IconArrowLeft,
   IconCheckbox,
   IconFiles,
@@ -18,8 +19,13 @@ import { Input } from "@/components/ui/input"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -46,6 +52,7 @@ import { useFolders } from "@/hooks/useFolders"
 import { useFolderDisplaySettings } from "@/hooks/useFolderDisplaySettings"
 import { useCardDisplaySettings } from "@/hooks/useCardDisplaySettings"
 import { api } from "@/lib/api"
+import { cn } from "@/lib/utils"
 import { copyPrompt as copyPromptWithTemplate } from "@/lib/prompt-copy"
 
 export default function CollectionsPage() {
@@ -73,6 +80,11 @@ export default function CollectionsPage() {
   const [prompts, setPrompts] = useState([])
   const [loading, setLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
+  const [folderSort, setFolderSort] = useState("name")
+  const [nonEmptyOnly, setNonEmptyOnly] = useState(false)
+  const [promptSort, setPromptSort] = useState("newest")
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const searchRef = useRef(null)
 
   const [newFolderOpen, setNewFolderOpen] = useState(false)
   const [newFolderParentId, setNewFolderParentId] = useState(null)
@@ -128,7 +140,7 @@ export default function CollectionsPage() {
 
   // Lightweight per-folder counts for the tile badges.
   useEffect(() => {
-    if (!folderDisplay.showItemCounts || folders.length === 0) {
+    if (folders.length === 0) {
       setStats({ prompts: {}, subfolders: {} })
       return
     }
@@ -154,7 +166,7 @@ export default function CollectionsPage() {
     return () => {
       cancelled = true
     }
-  }, [folders, folderDisplay.showItemCounts, statsTick])
+  }, [folders, statsTick])
 
   /* ---------------- navigation ---------------- */
 
@@ -360,21 +372,50 @@ export default function CollectionsPage() {
   /* ---------------- filtering ---------------- */
 
   const query = searchQuery.trim().toLowerCase()
+  const folderCount = (f) => (stats.prompts[f.id] || 0) + (stats.subfolders[f.id] || 0)
 
-  const visibleFolders = (view === "folders" ? roots : childFolders).filter((f) =>
-    f.name.toLowerCase().includes(query)
-  )
+  const visibleFolders = (view === "folders" ? roots : childFolders)
+    .filter((f) => f.name.toLowerCase().includes(query))
+    .filter((f) => !nonEmptyOnly || folderCount(f) > 0)
+    .sort((a, b) => {
+      if (folderSort === "newest") return new Date(b.created_at || 0) - new Date(a.created_at || 0)
+      if (folderSort === "oldest") return new Date(a.created_at || 0) - new Date(b.created_at || 0)
+      if (folderSort === "items") return folderCount(b) - folderCount(a) || a.name.localeCompare(b.name)
+      return a.name.localeCompare(b.name)
+    })
 
-  const filteredPrompts = prompts.filter(
-    (p) =>
-      p.title?.toLowerCase().includes(query) ||
-      p.content?.toLowerCase().includes(query) ||
-      p.tags?.toLowerCase().includes(query)
-  )
+  const filteredPrompts = prompts
+    .filter(
+      (p) =>
+        p.title?.toLowerCase().includes(query) ||
+        p.content?.toLowerCase().includes(query) ||
+        p.tags?.toLowerCase().includes(query)
+    )
+    .filter((p) => !favoritesOnly || Boolean(p.favorite))
+    .sort((a, b) => {
+      if (promptSort === "oldest") return new Date(a.created_at || 0) - new Date(b.created_at || 0)
+      if (promptSort === "name") {
+        return (a.title || a.content || "").localeCompare(b.title || b.content || "")
+      }
+      return new Date(b.created_at || 0) - new Date(a.created_at || 0)
+    })
 
-  const activeChildFolders = query
-    ? childFolders.filter((f) => f.name.toLowerCase().includes(query))
-    : childFolders
+  const activeChildFolders = visibleFolders
+
+  const filtersActive =
+    nonEmptyOnly || favoritesOnly || folderSort !== "name" || promptSort !== "newest"
+
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return
+      const tag = (e.target?.tagName || "").toLowerCase()
+      if (tag === "input" || tag === "textarea" || e.target?.isContentEditable) return
+      e.preventDefault()
+      searchRef.current?.focus()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
 
   const tileProps = {
     showCustomAppearance: folderDisplay.showFolderAppearance,
@@ -458,6 +499,7 @@ export default function CollectionsPage() {
         <div className="relative flex items-center">
           <IconSearch size={12} className="absolute left-2 text-muted-foreground" />
           <Input
+            ref={searchRef}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={view === "prompts" ? "Search..." : "Search..."}
@@ -473,6 +515,79 @@ export default function CollectionsPage() {
             </button>
           )}
         </div>
+
+        <DropdownMenu>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={cn(
+                    "size-7 shrink-0 cursor-pointer",
+                    filtersActive && "text-primary"
+                  )}
+                  aria-label="Sort and filter"
+                >
+                  <IconAdjustmentsHorizontal size={14} />
+                </Button>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent>
+              {filtersActive ? "Sort & filter (active)" : "Sort & filter"}
+            </TooltipContent>
+          </Tooltip>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+            {view === "folders" ? (
+              <DropdownMenuRadioGroup value={folderSort} onValueChange={setFolderSort}>
+                <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="newest">Newest</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="oldest">Oldest</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="items">Most items</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            ) : (
+              <DropdownMenuRadioGroup value={promptSort} onValueChange={setPromptSort}>
+                <DropdownMenuRadioItem value="newest">Newest</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="oldest">Oldest</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Filter</DropdownMenuLabel>
+            {view === "folders" ? (
+              <DropdownMenuCheckboxItem
+                checked={nonEmptyOnly}
+                onCheckedChange={setNonEmptyOnly}
+              >
+                Non-empty folders
+              </DropdownMenuCheckboxItem>
+            ) : (
+              <DropdownMenuCheckboxItem
+                checked={favoritesOnly}
+                onCheckedChange={setFavoritesOnly}
+              >
+                Favorites only
+              </DropdownMenuCheckboxItem>
+            )}
+            {filtersActive && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="text-xs"
+                  onClick={() => {
+                    setFolderSort("name")
+                    setNonEmptyOnly(false)
+                    setPromptSort("newest")
+                    setFavoritesOnly(false)
+                  }}
+                >
+                  Reset sort &amp; filter
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         {view === "prompts" &&
           addMenu(
