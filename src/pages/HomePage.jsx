@@ -44,6 +44,7 @@ export default function HomePage() {
   const [folderMap, setFolderMap] = useState({})
   const [folderDisplay] = useFolderDisplaySettings()
   const [movePromptId, setMovePromptId] = useState(null)
+  const [moveQuery, setMoveQuery] = useState("")
   const [folders, setFolders] = useState([])
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState(() => new Set())
@@ -303,6 +304,10 @@ export default function HomePage() {
   const hasActiveFilters = Boolean(search.trim()) || showFavoritesOnly
   const showEmptyState = !initialLoading && prompts.length === 0
   const showNoResults = showEmptyState && hasActiveFilters
+  const moveQueryText = moveQuery.trim().toLowerCase()
+  const visibleMoveFolders = moveQueryText
+    ? folders.filter((f) => f.name.toLowerCase().includes(moveQueryText))
+    : folders
 
   return (
     <div className="flex flex-col h-full">
@@ -777,16 +782,33 @@ export default function HomePage() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!movePromptId} onOpenChange={(v) => { if (!v) setMovePromptId(null) }}>
+      <Dialog open={!!movePromptId} onOpenChange={(v) => {
+        if (!v) {
+          setMovePromptId(null)
+          setMoveQuery("")
+        }
+      }}>
         <DialogContent className="sm:max-w-xs p-0 gap-0">
           <DialogHeader className="px-4 py-3 border-b border-border/30">
             <DialogTitle className="text-sm">Move to folder</DialogTitle>
+            {folders.length > 0 && (
+              <Input
+                value={moveQuery}
+                onChange={(e) => setMoveQuery(e.target.value)}
+                placeholder="Search folders..."
+                aria-label="Search folders"
+                className="h-7 text-xs"
+                autoComplete="off"
+              />
+            )}
           </DialogHeader>
           <div className="max-h-64 overflow-y-auto py-1">
             {folders.length === 0 ? (
               <p className="text-xs text-muted-foreground/60 text-center py-6">No folders yet. Create one in Collections first.</p>
+            ) : visibleMoveFolders.length === 0 ? (
+              <p className="text-xs text-muted-foreground/60 text-center py-6">No folders match “{moveQuery.trim()}”.</p>
             ) : (
-              folders.map((f) => (
+              visibleMoveFolders.map((f) => (
                 <button
                   key={f.id}
                   onClick={() => handleMovePrompt(f.id)}
