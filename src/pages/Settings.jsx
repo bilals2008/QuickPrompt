@@ -1,5 +1,5 @@
 // File: src/pages/Settings.jsx
-import { useState, useEffect, useMemo, useRef } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useNavigate, useOutletContext } from "react-router-dom"
 import faviconSvg from "/favicon.svg"
 import { useTheme } from "@/components/theme-provider"
@@ -74,6 +74,8 @@ import {
   ThemeCard,
 } from "@/components/settings/SettingsPrimitives"
 import FoldersSettings from "@/components/settings/FoldersSettings"
+import { SettingsSearch } from "@/components/settings/SettingsSearch"
+import { useSettingReveal } from "@/hooks/useSettingReveal"
 import { api } from "@/lib/api"
 
 const sections = [
@@ -145,6 +147,15 @@ const themeCategories = [
         accent: "#8a5100",
         text: "#1f1b16",
       },
+      {
+        id: "porcelain-ember",
+        label: "Porcelain Ember",
+        desc: "Warm porcelain, terracotta accent",
+        bg: "#faf7f4",
+        card: "#f5f0eb",
+        accent: "#a03d1f",
+        text: "#221d19",
+      },
     ],
   },
   {
@@ -186,6 +197,33 @@ const themeCategories = [
         accent: "#e6b450",
         text: "#b3b1ad",
       },
+      {
+        id: "obsidian-ember",
+        label: "Obsidian Ember",
+        desc: "Near-black stone, ember accent",
+        bg: "#0d0b0a",
+        card: "#12100e",
+        accent: "#e8834a",
+        text: "#d8d0c9",
+      },
+      {
+        id: "midnight-pine",
+        label: "Midnight Pine",
+        desc: "Green-black forest, mint accent",
+        bg: "#0a1210",
+        card: "#0d1714",
+        accent: "#6fd39b",
+        text: "#c6d4cc",
+      },
+      {
+        id: "midnight-harbor",
+        label: "Midnight Harbor",
+        desc: "Navy harbor, azure accent",
+        bg: "#0a1018",
+        card: "#0d1520",
+        accent: "#5fb6e8",
+        text: "#c4d0de",
+      },
     ],
   },
 ]
@@ -195,7 +233,6 @@ export default function Settings() {
   const { sidebarVisible } = useOutletContext()
   const { theme, setTheme } = useTheme()
   const [activeSection, setActiveSection] = useState("general")
-  const [sectionQuery, setSectionQuery] = useState("")
   const [updateStatus, setUpdateStatus] = useState("idle")
   const [updateInfo, setUpdateInfo] = useState(null)
   const [autoCheck, setAutoCheck] = useState(true)
@@ -225,7 +262,9 @@ export default function Settings() {
   const [restorePassphrase, setRestorePassphrase] = useState("")
   const [restoring, setRestoring] = useState(false)
   const [defaultSortOrder, setDefaultSortOrder] = useState("newest")
-  const searchRef = useRef(null)
+  const [reveal, setReveal] = useState(null)
+
+  useSettingReveal(reveal)
 
   useEffect(() => {
     api.update?.getAutoCheck()?.then((v) => setAutoCheck(v))
@@ -291,13 +330,6 @@ export default function Settings() {
         tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable
       if (isEditable) return
 
-      if (e.key === "/") {
-        e.preventDefault()
-        searchRef.current?.focus()
-      }
-      if (e.key === "Escape") {
-        navigate("/")
-      }
       const num = Number(e.key)
       if (num >= 1 && num <= sections.length) {
         setActiveSection(sections[num - 1].id)
@@ -464,14 +496,6 @@ export default function Settings() {
     api.settings?.set("defaultSortOrder", value)
   }
 
-  const filteredSections = useMemo(() => {
-    const q = sectionQuery.trim().toLowerCase()
-    if (!q) return sections
-    return sections.filter(
-      (s) => s.label.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)
-    )
-  }, [sectionQuery])
-
   const showSidebar = sidebarVisible
 
   const displayToggles = [
@@ -544,40 +568,9 @@ export default function Settings() {
       <div className="flex flex-1 overflow-hidden">
         {showSidebar && (
           <aside className="flex w-56 shrink-0 flex-col border-r border-border/40 bg-card/30">
-            <div className="p-3">
-              <div className="group/search relative flex h-8 items-center rounded-md border border-border/70 bg-background/80 px-2 transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring/60">
-                <IconSearch size={14} className="shrink-0 text-muted-foreground" />
-                <Input
-                  ref={searchRef}
-                  value={sectionQuery}
-                  onChange={(e) => setSectionQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") {
-                      e.preventDefault()
-                      setSectionQuery("")
-                      searchRef.current?.blur()
-                    }
-                  }}
-                  placeholder="Search settings"
-                  className="h-7 border-0 bg-transparent px-2 text-xs shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground/60"
-                />
-                {sectionQuery ? (
-                  <button
-                    onClick={() => setSectionQuery("")}
-                    className="flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground"
-                  >
-                    <IconX size={12} />
-                  </button>
-                ) : (
-                  <kbd className="pointer-events-none hidden h-4 select-none items-center rounded border border-border/60 bg-muted/60 px-1 font-mono text-[9px] font-medium text-muted-foreground sm:inline-flex">
-                    /
-                  </kbd>
-                )}
-              </div>
-            </div>
-            <ScrollArea className="flex-1 px-3 pb-3">
+            <ScrollArea className="flex-1 px-3 py-3">
               <nav className="flex flex-col gap-0.5">
-                {filteredSections.map((section) => (
+                {sections.map((section) => (
                   <NavItem
                     key={section.id}
                     icon={section.icon}
@@ -586,9 +579,6 @@ export default function Settings() {
                     onClick={() => setActiveSection(section.id)}
                   />
                 ))}
-                {filteredSections.length === 0 && (
-                  <p className="px-3 py-2 text-xs text-muted-foreground">No results</p>
-                )}
               </nav>
             </ScrollArea>
           </aside>
@@ -596,6 +586,13 @@ export default function Settings() {
 
         <ScrollArea className="flex-1">
           <div className="mx-auto max-w-3xl p-4 sm:p-6 lg:p-8">
+            <SettingsSearch
+              onChoose={(entry) => {
+                setActiveSection(entry.page)
+                setReveal({ id: entry.id, at: Date.now() })
+              }}
+              onEscape={() => navigate("/")}
+            >
 
             {!showSidebar && (
               <div className="mb-5">
@@ -632,6 +629,7 @@ export default function Settings() {
                 <div className="space-y-5">
                   <SettingGroup title="Behavior">
                     <SettingRow
+                      id="setting-close-behavior"
                       icon={IconX}
                       label="Close behavior"
                       description="Minimize to tray or quit the application"
@@ -648,6 +646,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-auto-copy"
                       icon={IconMouse}
                       label="Auto-copy on click"
                       description="Copy prompt when clicked"
@@ -656,6 +655,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-notifications"
                       icon={IconBell}
                       label="Notifications"
                       description="Show toast notifications"
@@ -664,6 +664,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-always-on-top"
                       icon={IconPin}
                       label="Always on top"
                       description="Keep window above other apps"
@@ -672,6 +673,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-start-minimized"
                       icon={IconMinimize}
                       label="Start minimized to tray"
                       description="App launches in the background without showing the window"
@@ -680,6 +682,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-minimize-to-tray"
                       icon={IconWindowMinimize}
                       label="Minimize to tray"
                       description="Hide to the system tray instead of the taskbar when minimising"
@@ -690,6 +693,7 @@ export default function Settings() {
 
                   <SettingGroup title="Prompts">
                     <SettingRow
+                      id="setting-default-view"
                       icon={IconLayoutGrid}
                       label="Default view"
                       description="Grid or list on startup"
@@ -706,6 +710,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-default-sort"
                       icon={IconArrowsSort}
                       label="Default sort order"
                       description="How prompts are sorted by default"
@@ -726,6 +731,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-case-sensitive"
                       icon={IconSearch}
                       label="Case-sensitive search"
                       description="Match exact case when searching prompts"
@@ -734,6 +740,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-tags-only"
                       icon={IconTag}
                       label="Search in tags only"
                       description="Only search within tags, not title or content"
@@ -744,6 +751,7 @@ export default function Settings() {
 
                   <SettingGroup title="Window">
                     <SettingRow
+                      id="setting-window-size"
                       icon={IconMaximize}
                       label="Default window size"
                       description="Window size on app startup — width is capped at 400px"
@@ -763,6 +771,7 @@ export default function Settings() {
 
                   <SettingGroup title="Onboarding">
                     <SettingRow
+                      id="setting-reset-onboarding"
                       icon={IconSparkles}
                       label="Reset onboarding"
                       description="Show welcome screen again on next launch"
@@ -794,6 +803,7 @@ export default function Settings() {
                       <div key={t.key}>
                         {idx > 0 && <Separator />}
                         <SettingRow
+                          id={`setting-${t.key}`}
                           icon={t.icon}
                           label={t.label}
                           description={t.description}
@@ -810,6 +820,7 @@ export default function Settings() {
 
                   <SettingGroup title="Layout & Style">
                     <SettingRow
+                      id="setting-card-density"
                       icon={IconRuler}
                       label="Card density"
                       description="How much spacing around card content"
@@ -830,6 +841,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-folder-cards"
                       icon={IconLayoutGrid}
                       label="Folder prompt cards"
                       description="How prompts look inside a folder"
@@ -849,6 +861,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-max-lines"
                       icon={IconTextCaption}
                       label="Max lines in card"
                       description="Limit the prompt body text shown on cards"
@@ -870,6 +883,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-card-color"
                       icon={IconPalette}
                       label="Match card color to tag"
                       description="Card tint matches its first tag color instead of random"
@@ -884,6 +898,7 @@ export default function Settings() {
 
                   <SettingGroup title="Dialogs">
                     <SettingRow
+                      id="setting-tag-input"
                       icon={IconTag}
                       label="Show tag input"
                       description="Allow adding tags in the New/Edit prompt dialogs"
@@ -918,6 +933,7 @@ export default function Settings() {
                 <div className="space-y-5">
                   <SettingGroup title="Schedule">
                     <SettingRow
+                      id="setting-auto-backup"
                       icon={IconCloudUpload}
                       label="Auto-backup"
                       description="Periodically save a copy of your prompts database"
@@ -928,6 +944,7 @@ export default function Settings() {
                       <>
                         <Separator />
                         <SettingRow
+                          id="setting-backup-schedule"
                           icon={IconClock}
                           label="Backup frequency"
                           description="How often automatic backups are created"
@@ -949,6 +966,7 @@ export default function Settings() {
 
                   <SettingGroup title="Storage">
                     <SettingRow
+                      id="setting-backup-location"
                       icon={IconFolder}
                       label="Backup location"
                       description={backupLocation ? backupLocation : "No folder selected"}
@@ -963,6 +981,7 @@ export default function Settings() {
                     </SettingRow>
                     <Separator />
                     <SettingRow
+                      id="setting-retention"
                       icon={IconDatabase}
                       label="Keep backups"
                       description="Maximum number of backup files to keep"
@@ -983,6 +1002,7 @@ export default function Settings() {
 
                   <SettingGroup title="Encryption">
                     <SettingRow
+                      id="setting-backup-passphrase"
                       icon={IconKey}
                       label="Backup passphrase"
                       description={hasPassphrase ? "Passphrase is set (encrypted with OS keychain)" : "Set a passphrase to encrypt backup files"}
@@ -1087,7 +1107,7 @@ export default function Settings() {
             )}
 
             {activeSection === "appearance" && (
-              <section>
+              <section id="setting-theme" tabIndex={-1}>
                 <SectionHeading icon={IconMoon} title="Appearance" description="Choose your theme" />
                 <div className="space-y-6">
                   {themeCategories.map((category) => (
@@ -1221,6 +1241,7 @@ export default function Settings() {
                     )}
 
                     <SettingRow
+                      id="setting-auto-check"
                       icon={IconRefresh}
                       label="Check for updates on startup"
                       description="Automatically check when app launches"
@@ -1231,6 +1252,7 @@ export default function Settings() {
                     <Separator />
 
                     <SettingRow
+                      id="setting-auto-download"
                       icon={IconDownload}
                       label="Auto-download updates"
                       description="Download updates automatically when available"
@@ -1240,7 +1262,11 @@ export default function Settings() {
 
                     <Separator />
 
-                    <div className="flex flex-wrap gap-2 py-3">
+                    <div
+                      id="setting-check-updates"
+                      tabIndex={-1}
+                      className="flex flex-wrap gap-2 py-3"
+                    >
                       <Button
                         variant="outline"
                         size="sm"
@@ -1289,7 +1315,7 @@ export default function Settings() {
             )}
 
             {activeSection === "about" && (
-              <section>
+              <section id="setting-about" tabIndex={-1}>
                 <SectionHeading icon={IconInfoCircle} title={`About ${pkg.productName}`} description="Software information" />
                 <div className="space-y-5">
                   <SettingGroup>
@@ -1356,6 +1382,7 @@ export default function Settings() {
               </section>
             )}
 
+            </SettingsSearch>
           </div>
         </ScrollArea>
       </div>

@@ -2,7 +2,19 @@ import { createContext, useContext, useEffect, useState } from "react"
 
 export const ThemeContext = createContext(undefined)
 
-export const THEMES = ["light", "ayu-light", "bloom", "cyberpunk", "volt", "ayu-dark", "hive"]
+export const THEMES = [
+  "light",
+  "ayu-light",
+  "bloom",
+  "porcelain-ember",
+  "cyberpunk",
+  "volt",
+  "ayu-dark",
+  "hive",
+  "obsidian-ember",
+  "midnight-pine",
+  "midnight-harbor",
+]
 
 export function ThemeProvider({ children, defaultTheme = "volt" }) {
   const [theme, setTheme] = useState(() => {

@@ -20,7 +20,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:where([data-theme="cyberpunk"], [data-theme="volt"], [data-theme="ayu-dark"], [data-theme="hive"]));
+@custom-variant dark (&:where([data-theme="cyberpunk"], [data-theme="volt"], [data-theme="ayu-dark"], [data-theme="hive"], [data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]));
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -279,6 +279,133 @@
   --sidebar-ring: #8a5100;
 }
 
+/* Porcelain Ember — warm paper with a terracotta accent. */
+[data-theme="porcelain-ember"] {
+  --background: #faf7f4;
+  --foreground: #221d19;
+  --card: #f5f0eb;
+  --card-foreground: #221d19;
+  --popover: #fffdfb;
+  --popover-foreground: #221d19;
+  --primary: #a03d1f;
+  --primary-foreground: #ffffff;
+  --secondary: #ede4dc;
+  --secondary-foreground: #2b221b;
+  --muted: #f1ebe5;
+  --muted-foreground: #5a4f46;
+  --accent: #f7d9c9;
+  --accent-foreground: #3a1a0d;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #ddd2c8;
+  --input: #ddd2c8;
+  --ring: #a03d1f;
+  --sidebar: #faf7f4;
+  --sidebar-foreground: #221d19;
+  --sidebar-primary: #a03d1f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f3e9e2;
+  --sidebar-accent-foreground: #221d19;
+  --sidebar-border: #ddd2c8;
+  --sidebar-ring: #a03d1f;
+}
+
+/* Obsidian Ember — near-black stone with a warm ember accent. */
+[data-theme="obsidian-ember"] {
+  color-scheme: dark;
+  --background: #0d0b0a;
+  --foreground: #d8d0c9;
+  --card: #12100e;
+  --card-foreground: #d8d0c9;
+  --popover: #181512;
+  --popover-foreground: #d8d0c9;
+  --primary: #e8834a;
+  --primary-foreground: #140a04;
+  --secondary: #1a1613;
+  --secondary-foreground: #d8d0c9;
+  --muted: #12100e;
+  --muted-foreground: #a89e97;
+  --accent: #241d18;
+  --accent-foreground: #d8d0c9;
+  --destructive: #f07178;
+  --destructive-foreground: #0b0e14;
+  --border: #2a221c;
+  --input: #2a221c;
+  --ring: #e8834a;
+  --sidebar: #0d0b0a;
+  --sidebar-foreground: #d8d0c9;
+  --sidebar-primary: #e8834a;
+  --sidebar-primary-foreground: #140a04;
+  --sidebar-accent: #241d18;
+  --sidebar-accent-foreground: #d8d0c9;
+  --sidebar-border: #2a221c;
+  --sidebar-ring: #e8834a;
+}
+
+/* Midnight Pine — green-black forest with a mint accent. */
+[data-theme="midnight-pine"] {
+  color-scheme: dark;
+  --background: #0a1210;
+  --foreground: #c6d4cc;
+  --card: #0d1714;
+  --card-foreground: #c6d4cc;
+  --popover: #12201b;
+  --popover-foreground: #c6d4cc;
+  --primary: #6fd39b;
+  --primary-foreground: #06120c;
+  --secondary: #12201b;
+  --secondary-foreground: #c6d4cc;
+  --muted: #0d1714;
+  --muted-foreground: #93a89d;
+  --accent: #182a23;
+  --accent-foreground: #c6d4cc;
+  --destructive: #f07178;
+  --destructive-foreground: #0b0e14;
+  --border: #1c2f27;
+  --input: #1c2f27;
+  --ring: #6fd39b;
+  --sidebar: #0a1210;
+  --sidebar-foreground: #c6d4cc;
+  --sidebar-primary: #6fd39b;
+  --sidebar-primary-foreground: #06120c;
+  --sidebar-accent: #182a23;
+  --sidebar-accent-foreground: #c6d4cc;
+  --sidebar-border: #1c2f27;
+  --sidebar-ring: #6fd39b;
+}
+
+/* Midnight Harbor — navy water with an azure accent. */
+[data-theme="midnight-harbor"] {
+  color-scheme: dark;
+  --background: #0a1018;
+  --foreground: #c4d0de;
+  --card: #0d1520;
+  --card-foreground: #c4d0de;
+  --popover: #121d2b;
+  --popover-foreground: #c4d0de;
+  --primary: #5fb6e8;
+  --primary-foreground: #05101a;
+  --secondary: #121d2b;
+  --secondary-foreground: #c4d0de;
+  --muted: #0d1520;
+  --muted-foreground: #94a3b6;
+  --accent: #18273a;
+  --accent-foreground: #c4d0de;
+  --destructive: #f07178;
+  --destructive-foreground: #0b0e14;
+  --border: #1c2a3d;
+  --input: #1c2a3d;
+  --ring: #5fb6e8;
+  --sidebar: #0a1018;
+  --sidebar-foreground: #c4d0de;
+  --sidebar-primary: #5fb6e8;
+  --sidebar-primary-foreground: #05101a;
+  --sidebar-accent: #18273a;
+  --sidebar-accent-foreground: #c4d0de;
+  --sidebar-border: #1c2a3d;
+  --sidebar-ring: #5fb6e8;
+}
+
 * {
   border-color: var(--border);
 }
@@ -513,6 +640,32 @@ html *::after {
   background: linear-gradient(145deg, rgba(45, 212, 191, 0.12) 0%, rgba(20, 184, 166, 0.08) 100%);
 }
 [data-theme="hive"] .sticky-tint-rose {
+  background: linear-gradient(145deg, rgba(251, 113, 133, 0.12) 0%, rgba(244, 63, 94, 0.08) 100%);
+}
+
+/* The new dark themes keep their note tints as low-opacity gels. */
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-yellow {
+  background: linear-gradient(145deg, rgba(254, 240, 138, 0.12) 0%, rgba(253, 224, 71, 0.08) 100%);
+}
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-green {
+  background: linear-gradient(145deg, rgba(134, 239, 172, 0.12) 0%, rgba(74, 222, 128, 0.08) 100%);
+}
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-blue {
+  background: linear-gradient(145deg, rgba(147, 197, 253, 0.12) 0%, rgba(96, 165, 250, 0.08) 100%);
+}
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-pink {
+  background: linear-gradient(145deg, rgba(244, 114, 182, 0.12) 0%, rgba(236, 72, 153, 0.08) 100%);
+}
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-purple {
+  background: linear-gradient(145deg, rgba(192, 132, 252, 0.12) 0%, rgba(168, 85, 247, 0.08) 100%);
+}
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-orange {
+  background: linear-gradient(145deg, rgba(251, 146, 60, 0.12) 0%, rgba(249, 115, 22, 0.08) 100%);
+}
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-teal {
+  background: linear-gradient(145deg, rgba(45, 212, 191, 0.12) 0%, rgba(20, 184, 166, 0.08) 100%);
+}
+:is([data-theme="obsidian-ember"], [data-theme="midnight-pine"], [data-theme="midnight-harbor"]) .sticky-tint-rose {
   background: linear-gradient(145deg, rgba(251, 113, 133, 0.12) 0%, rgba(244, 63, 94, 0.08) 100%);
 }
 
@@ -775,4 +928,21 @@ html *::after {
 }
 .prompt-markdown img {
   max-width: 100%;
+}
+
+@keyframes setting-flash-pulse {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  25%,
+  70% {
+    background-color: color-mix(in oklab, var(--primary) 14%, transparent);
+  }
+}
+
+.setting-flash {
+  border-radius: 0.5rem;
+  outline: none;
+  animation: setting-flash-pulse 1.6s ease-out;
 }

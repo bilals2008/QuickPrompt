@@ -21,9 +21,13 @@ export function NavItem({ icon: Icon, label, active, onClick }) {
   )
 }
 
-export function SettingRow({ icon: Icon, label, description, children }) {
+export function SettingRow({ id, icon: Icon, label, description, children }) {
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-4 py-2.5 sm:py-3">
+    <div
+      id={id}
+      tabIndex={id ? -1 : undefined}
+      className="grid grid-cols-[1fr_auto] items-center gap-4 py-2.5 sm:py-3"
+    >
       <div className="flex min-w-0 items-start gap-3">
         {Icon && (
           <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/60 text-muted-foreground">

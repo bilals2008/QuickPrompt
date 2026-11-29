@@ -97,6 +97,7 @@ export function FoldersSettings() {
 
         <SettingGroup title="Display">
           <SettingRow
+            id="setting-folder-appearance"
             icon={IconEye}
             label="Custom icons & colors"
             description="Use each folder's custom icon and color instead of the plain yellow folder"
@@ -109,6 +110,7 @@ export function FoldersSettings() {
           </SettingRow>
           <Separator />
           <SettingRow
+            id="setting-item-counts"
             icon={IconHash}
             label="Show item counts"
             description="Display a badge with the number of items in each folder"
@@ -121,6 +123,7 @@ export function FoldersSettings() {
           </SettingRow>
           <Separator />
           <SettingRow
+            id="setting-confirm-delete"
             icon={IconTrash}
             label="Confirm before deleting"
             description="Ask for confirmation before deleting a folder and its contents"
