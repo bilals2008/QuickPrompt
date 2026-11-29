@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.1.0] - November 30, 2026
+
+### Added
+
+- Prompt templates — fill `{{variables}}` before copying a prompt
+- Global settings search with grouped results and jump-to-option highlighting
+- Search fields in folder pickers, the move-to-folder dialogs and Collections
+- Six new themes with light and dark variants: Porcelain Ember, Obsidian Ember, Midnight Pine, Midnight Harbor, Vesper and Vercel
+- Sort and filter menu in Collections, with reset for active options
+- Right-click context menu on folder tiles, and folder size in the details dialog
+
+### Improved
+
+- Auto-backup now runs on a daily, weekly or monthly schedule
+- Recently used and most used prompt sorting
+- Page transitions between views and loading cards on the Home screen
+- Vault secrets copied to the clipboard are cleared after a minute
+
+### Fixed
+
+- The auto-backup toggle and backup frequency setting are now honoured
+- Mini Vault shortcut (`CmdOrCtrl+Alt+L`) works while the window is hidden
+
+---
+
 ## [3.0.1] - November 22, 2026
 
 ### Improved

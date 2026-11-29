@@ -27,6 +27,39 @@ export const SECTION_META = {
 
 export const CHANGELOG = [
   {
+    version: "3.1.0",
+    date: "2026-11-30",
+    title: "Faster to find, nicer to use",
+    sections: [
+      {
+        type: "added",
+        items: [
+          { icon: IconCopy, title: "Prompt templates", desc: "Fill {{variables}} before copying a prompt" },
+          { icon: IconSearch, title: "Search every setting", desc: "One field finds any option and jumps straight to it" },
+          { icon: IconFolderOpen, title: "Searchable folder pickers", desc: "Filter folders in prompts, vault and move dialogs" },
+          { icon: IconPalette, title: "Six new themes", desc: "Porcelain, Obsidian, Pine, Harbor, Vesper and Vercel" },
+          { icon: IconLayoutGrid, title: "Sort & filter in Collections", desc: "One menu for name, date, size and favorites" },
+        ],
+      },
+      {
+        type: "improved",
+        items: [
+          { icon: IconArchive, title: "Auto-backup works", desc: "Daily, weekly or monthly backups run on their own" },
+          { icon: IconHistory, title: "Usage-based sorting", desc: "Recently used and most used prompts" },
+          { icon: IconSparkles, title: "Smoother navigation", desc: "Page transitions and loading cards when you return home" },
+          { icon: IconPin, title: "Folder details", desc: "Right-click a folder for quick actions, and see its size" },
+        ],
+      },
+      {
+        type: "fixed",
+        items: [
+          { icon: IconBug, title: "Vault clipboard", desc: "Copied secrets are wiped after a minute" },
+          { icon: IconDeviceDesktop, title: "Mini Vault shortcut", desc: "Ctrl+Alt+L now works while the window is hidden" },
+        ],
+      },
+    ],
+  },
+  {
     version: "3.0.1",
     date: "2026-11-22",
     title: "Folder cards, your way",
