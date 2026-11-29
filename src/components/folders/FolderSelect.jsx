@@ -4,21 +4,25 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { FolderGlyph } from "@/components/folders/FolderGlyph"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { IconFolderPlus } from "@tabler/icons-react"
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { IconCheck, IconChevronDown, IconFolderPlus } from "@tabler/icons-react"
 
-/** Radix Select rejects empty-string values, so "no folder" needs a sentinel. */
+/** Radix Select rejected empty-string values, so "no folder" keeps its sentinel. */
 export const NO_FOLDER = "__none__"
 
 /**
- * Folder picker used by the credential and prompt dialogs. Renders a themed
- * shadcn Select (with each folder's custom icon + color and nested indentation)
- * plus an optional inline "new folder" action.
+ * Searchable folder picker used by the credential, prompt and import dialogs.
+ * Each row keeps the folder's custom icon, color and nested indentation.
  */
 export function FolderSelect({
   value,
@@ -30,6 +34,7 @@ export function FolderSelect({
   triggerClassName,
   disabled = false,
 }) {
+  const [open, setOpen] = useState(false)
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState("")
   const [busy, setBusy] = useState(false)
@@ -51,6 +56,11 @@ export function FolderSelect({
     }
     return map
   }, [folders])
+
+  function choose(id) {
+    onChange(id)
+    setOpen(false)
+  }
 
   const submit = async () => {
     const trimmed = name.trim()
@@ -74,11 +84,16 @@ export function FolderSelect({
   return (
     <div className={cn("space-y-2", className)}>
       <div className="flex items-center gap-2">
-        <Select value={value} onValueChange={onChange} disabled={disabled}>
-          <SelectTrigger
-            className={cn("h-8 min-w-0 flex-1 cursor-pointer text-sm", triggerClassName)}
-          >
-            <SelectValue placeholder={placeholder}>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              disabled={disabled}
+              className={cn(
+                "flex h-8 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-2.5 text-sm whitespace-nowrap transition-colors outline-none hover:bg-accent/40 focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+                triggerClassName
+              )}
+            >
               <span className="flex min-w-0 items-center gap-1.5">
                 {selected ? (
                   <>
@@ -89,25 +104,51 @@ export function FolderSelect({
                   <span className="text-muted-foreground">{placeholder}</span>
                 )}
               </span>
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent position="popper">
-            <SelectItem value={NO_FOLDER}>
-              <span className="text-muted-foreground">{placeholder}</span>
-            </SelectItem>
-            {folders.map((folder) => (
-              <SelectItem key={folder.id} value={folder.id}>
-                <span
-                  className="flex min-w-0 items-center gap-1.5"
-                  style={{ paddingLeft: `${depth[folder.id] * 12}px` }}
+              <IconChevronDown size={14} className="shrink-0 text-muted-foreground" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            align="start"
+            className="w-[var(--radix-popover-trigger-width)] p-0"
+          >
+            <Command loop>
+              <CommandInput placeholder="Search folders..." className="h-8 text-xs" />
+              <CommandList className="max-h-64">
+                <CommandEmpty className="py-6 text-xs text-muted-foreground">
+                  No folders found.
+                </CommandEmpty>
+                <CommandItem
+                  value={NO_FOLDER}
+                  keywords={[placeholder]}
+                  onSelect={() => choose(NO_FOLDER)}
                 >
-                  <FolderGlyph folder={folder} size={13} />
-                  <span className="truncate">{folder.name}</span>
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+                  <span className="text-muted-foreground">{placeholder}</span>
+                  {!selected && <IconCheck className="ml-auto size-3.5 shrink-0" />}
+                </CommandItem>
+                {folders.map((folder) => (
+                  <CommandItem
+                    key={folder.id}
+                    value={folder.id}
+                    keywords={[folder.name]}
+                    onSelect={() => choose(folder.id)}
+                    className="py-1.5"
+                  >
+                    <span
+                      className="flex min-w-0 items-center gap-1.5"
+                      style={{ paddingLeft: `${depth[folder.id] * 12}px` }}
+                    >
+                      <FolderGlyph folder={folder} size={13} />
+                      <span className="truncate">{folder.name}</span>
+                    </span>
+                    {selected?.id === folder.id && (
+                      <IconCheck className="ml-auto size-3.5 shrink-0 text-primary" />
+                    )}
+                  </CommandItem>
+                ))}
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
 
         {onCreate && (
           <Button
