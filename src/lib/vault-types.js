@@ -56,6 +56,31 @@ export function writeVaultField(form, key, value) {
   return form
 }
 
+/** Search title, notes, url, tags and every meta field (username, key ID, ...). */
+export function matchesVaultQuery(item, query) {
+  if (!query) return true
+  const needle = String(query).trim().toLowerCase()
+  if (!needle) return true
+  const fields = [
+    item.title,
+    item.notes,
+    item.url,
+    item.type,
+    ...(Array.isArray(item.tags) ? item.tags : String(item.tags || "").split(",")),
+    ...Object.values(item.meta || {}),
+  ]
+  return fields.some((field) => String(field ?? "").toLowerCase().includes(needle))
+}
+
+const GENERATOR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*"
+
+/** Cryptographically random secret, avoiding lookalike characters (0/O, 1/l). */
+export function generateSecret(length = 24) {
+  const bytes = new Uint32Array(length)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, (byte) => GENERATOR_ALPHABET[byte % GENERATOR_ALPHABET.length]).join("")
+}
+
 /** Last 4 digits of a card number, used for the masked list preview. */
 export function cardLast4(value) {
   const digits = String(value || "").replace(/\D/g, "")

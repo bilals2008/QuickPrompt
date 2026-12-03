@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.1.1] - December 3, 2026
+
+### Added
+
+- Credential search now checks usernames, key IDs, expiry dates, websites and tags
+- Copy a username, key ID or cardholder from a credential's menu
+- Generate a strong random password or token while saving a credential
+- Credentials settings: control whether values can be shown and when copied secrets are cleared
+
+### Fixed
+
+- Copying credentials now uses the system clipboard and reports real failures instead of false success
+
+---
+
 ## [3.1.0] - November 30, 2026
 
 ### Added

@@ -82,6 +82,12 @@ const IMPLEMENTED = {
     set: (key, value) => invoke("settings_set", { key, value }),
     pickFolder: () => invoke("settings_pick_folder"),
   },
+  clipboard: {
+    writeText: (text) => invoke("plugin:clipboard-manager|write_text", { text }),
+    writeSecret: (text) => invoke("plugin:clipboard-manager|write_secret", { text }),
+    readText: () => invoke("plugin:clipboard-manager|read_text"),
+    clear: () => invoke("plugin:clipboard-manager|clear"),
+  },
   fs: {
     readDir: (dirPath) => invoke("fs_read_dir", { dirPath }),
     getDrives: () => invoke("fs_get_drives"),

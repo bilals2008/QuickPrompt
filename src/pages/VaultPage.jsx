@@ -46,6 +46,7 @@ import { useVaultFolders } from "@/hooks/useVaultFolders"
 import { useFolderDisplaySettings } from "@/hooks/useFolderDisplaySettings"
 import { api } from "@/lib/api"
 import { copySecret as copySecretToClipboard } from "@/lib/clipboard"
+import { matchesVaultQuery, readVaultField } from "@/lib/vault-types"
 
 function EncryptionNotice() {
   return (
@@ -453,10 +454,15 @@ export default function VaultPage() {
   }
 
   /** Notes have no encrypted secret, so copy their content directly. */
-  function copyNote(item) {
-    copySecretToClipboard(item.notes || "")
-    markCopied(item.id)
-    toast.success("Copied to clipboard")
+  async function copyNote(item) {
+    try {
+      await copySecretToClipboard(item.notes || "")
+      markCopied(item.id)
+      toast.success("Copied to clipboard")
+    } catch (err) {
+      toast.error("Failed to copy")
+      console.error(err)
+    }
   }
 
   async function copySecret(id) {
@@ -469,6 +475,23 @@ export default function VaultPage() {
       } else {
         toast.error("Failed to copy")
       }
+    } catch (err) {
+      toast.error("Failed to copy")
+      console.error(err)
+    }
+  }
+
+  /** Copy a non-secret meta field (username, key ID, cardholder, ...). */
+  async function copyMeta(item, key) {
+    const text = readVaultField(item, key)
+    if (!text) {
+      toast.error("Nothing to copy")
+      return
+    }
+    try {
+      await copySecretToClipboard(String(text))
+      markCopied(item.id)
+      toast.success("Copied to clipboard")
     } catch (err) {
       toast.error("Failed to copy")
       console.error(err)
@@ -512,6 +535,8 @@ export default function VaultPage() {
       return
     }
     try {
+      // Settings → Credentials → "Show credential values" can disable revealing secrets.
+      if ((await api.settings?.get?.("credentialsShowValues", true)) === false) return
       if (values[item.id] === undefined) {
         const full = await api.vault.get(item.id)
         setValues((v) => ({ ...v, [item.id]: full?.value ?? "" }))
@@ -535,11 +560,7 @@ export default function VaultPage() {
     ? childFolders.filter((f) => f.name.toLowerCase().includes(folderQuery))
     : childFolders
 
-  const visibleItems = items.filter(
-    (i) =>
-      i.title?.toLowerCase().includes(query) ||
-      i.notes?.toLowerCase().includes(query)
-  )
+  const visibleItems = items.filter((i) => matchesVaultQuery(i, query))
 
   const tileProps = {
     showCustomAppearance: folderDisplay.showFolderAppearance,
@@ -617,6 +638,7 @@ export default function VaultPage() {
       attachmentCounts,
       inFolder: Boolean(activeVaultFolder),
       onCopy: (item) => (item.type === "note" ? copyNote(item) : copySecret(item.id)),
+      onCopyMeta: copyMeta,
       onToggleReveal: handleToggleReveal,
       onToggleFavorite: handleToggleFavorite,
       onTogglePin: handleTogglePin,

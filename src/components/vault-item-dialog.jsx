@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { toast } from "sonner"
-import { IconLock, IconKey, IconShieldLock, IconNote, IconCreditCard, IconEye, IconEyeOff, IconPlus, IconX, IconPalette, IconLink, IconPaperclip, IconFile, IconDownload, IconFolderFilled } from "@tabler/icons-react"
+import { IconLock, IconKey, IconShieldLock, IconNote, IconCreditCard, IconEye, IconEyeOff, IconPlus, IconX, IconPalette, IconLink, IconPaperclip, IconFile, IconDownload, IconFolderFilled, IconSparkles } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -21,7 +21,7 @@ import {
 import { FolderSelect, NO_FOLDER } from "@/components/folders/FolderSelect"
 import { parseTagsString, splitTagInput } from "@/lib/tag-utils"
 import { getTagColor } from "@/lib/tag-colors"
-import { getVaultTypeFields, readVaultField, cardLast4 } from "@/lib/vault-types"
+import { getVaultTypeFields, readVaultField, cardLast4, generateSecret } from "@/lib/vault-types"
 import { cn } from "@/lib/utils"
 import { api } from "@/lib/api"
 
@@ -350,8 +350,22 @@ export function VaultItemDialog({ open, onOpenChange, onSaved, item = null, hide
                       placeholder={
                         optionalHint ? "Leave blank to keep current" : field.placeholder
                       }
-                      className="h-8 pr-8 font-mono text-xs border-border/60 bg-background/40 focus:bg-background focus:border-primary/50 focus:ring-primary/20"
+                      className="h-8 pr-14 font-mono text-xs border-border/60 bg-background/40 focus:bg-background focus:border-primary/50 focus:ring-primary/20"
                     />
+                    {field.key === "value" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setValue(generateSecret())
+                          setShowValue(true)
+                        }}
+                        className="absolute right-7 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground/60 hover:text-primary transition-colors"
+                        aria-label="Generate random secret"
+                        title="Generate random secret"
+                      >
+                        <IconSparkles size={13} />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setShowValue(!showValue)}

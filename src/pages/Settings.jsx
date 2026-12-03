@@ -82,6 +82,7 @@ const sections = [
   { id: "general", icon: IconPlayerPlay, label: "General" },
   { id: "customization", icon: IconCategory, label: "Customization" },
   { id: "folders", icon: IconFolders, label: "Folders" },
+  { id: "credentials", icon: IconKey, label: "Credentials" },
   { id: "backup", icon: IconCloudUpload, label: "Backup" },
   { id: "appearance", icon: IconMoon, label: "Appearance" },
   { id: "updates", icon: IconRefresh, label: "Updates" },
@@ -298,6 +299,8 @@ export default function Settings() {
   const [restorePassphrase, setRestorePassphrase] = useState("")
   const [restoring, setRestoring] = useState(false)
   const [defaultSortOrder, setDefaultSortOrder] = useState("newest")
+  const [credentialsShowValues, setCredentialsShowValues] = useState(true)
+  const [credentialsClipboardClearSeconds, setCredentialsClipboardClearSeconds] = useState(60)
   const [reveal, setReveal] = useState(null)
 
   useSettingReveal(reveal)
@@ -325,6 +328,8 @@ export default function Settings() {
     api.settings?.get("backupRetention", 10).then((v) => setBackupRetention(Number(v) || 10))
     api.backup?.hasPassphrase()?.then((v) => setHasPassphrase(Boolean(v)))
     api.settings?.get("defaultSortOrder", "newest").then((v) => setDefaultSortOrder(v))
+    api.settings?.get("credentialsShowValues", true).then((v) => setCredentialsShowValues(v !== false))
+    api.settings?.get("credentialsClipboardClearSeconds", 60).then((v) => setCredentialsClipboardClearSeconds(Number(v) >= 0 ? Number(v) : 60))
     api.window?.getAlwaysOnTop?.().then((v) => setAlwaysOnTop(Boolean(v)))
 
     const unsubscribe = api.update?.onEvent((event) => {
@@ -417,6 +422,17 @@ export default function Settings() {
   function handleAutoCopyToggle(checked) {
     setAutoCopy(checked)
     api.settings?.set("autoCopy", checked)
+  }
+
+  function handleCredentialsShowValuesToggle(checked) {
+    setCredentialsShowValues(checked)
+    api.settings?.set("credentialsShowValues", checked)
+  }
+
+  function handleCredentialsClipboardClearChange(value) {
+    const seconds = Math.max(0, Math.floor(Number(value) || 0))
+    setCredentialsClipboardClearSeconds(seconds)
+    api.settings?.set("credentialsClipboardClearSeconds", seconds)
   }
 
   function handleDefaultViewChange(value) {
@@ -962,6 +978,42 @@ export default function Settings() {
             )}
 
             {activeSection === "folders" && <FoldersSettings />}
+
+            {activeSection === "credentials" && (
+              <section>
+                <SectionHeading icon={IconKey} title="Credentials" description="Vault credential behavior" />
+                <div className="space-y-5">
+                  <SettingGroup title="Credentials">
+                    <SettingRow
+                      id="setting-credentialsShowValues"
+                      icon={IconKey}
+                      label="Show credential values"
+                      description="Allow revealing secrets in the vault; off keeps them masked"
+                    >
+                      <Switch
+                        checked={credentialsShowValues}
+                        onCheckedChange={handleCredentialsShowValuesToggle}
+                        className="cursor-pointer"
+                      />
+                    </SettingRow>
+                    <SettingRow
+                      id="setting-credentialsClipboardClearSeconds"
+                      icon={IconClock}
+                      label="Clipboard auto-clear"
+                      description="Seconds before copied credentials are wiped from the clipboard; 0 = never"
+                    >
+                      <Input
+                        type="number"
+                        min={0}
+                        value={credentialsClipboardClearSeconds}
+                        onChange={(e) => handleCredentialsClipboardClearChange(e.target.value)}
+                        className="h-8 w-24"
+                      />
+                    </SettingRow>
+                  </SettingGroup>
+                </div>
+              </section>
+            )}
 
             {activeSection === "backup" && (
               <section>

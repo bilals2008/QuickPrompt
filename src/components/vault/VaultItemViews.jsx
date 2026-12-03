@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils"
 import { parseTagsString } from "@/lib/tag-utils"
 import { TAG_CLASS, getTagColor } from "@/lib/tag-colors"
 import { getVaultType } from "@/components/vault-item-dialog"
-import { maskValue } from "@/lib/vault-types"
+import { getVaultTypeFields, maskValue } from "@/lib/vault-types"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -76,6 +76,7 @@ function ItemMenu({
   onDelete,
   onToggleFavorite,
   onToggleReveal,
+  onCopyMeta,
   revealed,
 }) {
   return (
@@ -106,7 +107,19 @@ function ItemMenu({
             {revealed ? "Hide value" : "Reveal value"}
           </DropdownMenuItem>
         )}
-        {(onToggleFavorite || onToggleReveal) && <DropdownMenuSeparator />}
+        {onCopyMeta &&
+          Object.entries(item.meta || {})
+            .filter(([key, value]) => key !== "cvc" && value)
+            .map(([key]) => {
+              const label =
+                getVaultTypeFields(item.type).find((f) => f.key === `meta.${key}`)?.label || key
+              return (
+                <DropdownMenuItem key={key} onClick={() => onCopyMeta(item, `meta.${key}`)}>
+                  <IconCopy className="size-3.5" /> Copy {label}
+                </DropdownMenuItem>
+              )
+            })}
+        {(onToggleFavorite || onToggleReveal || onCopyMeta) && <DropdownMenuSeparator />}
         <DropdownMenuItem onClick={() => onEdit(item)}>
           <IconEdit className="size-3.5" /> Edit
         </DropdownMenuItem>

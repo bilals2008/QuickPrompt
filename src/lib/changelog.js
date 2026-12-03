@@ -8,10 +8,12 @@ import {
   IconFolderOpen,
   IconFolderPlus,
   IconHistory,
+  IconKey,
   IconLayoutGrid,
   IconPalette,
   IconPin,
   IconSearch,
+  IconShieldLock,
   IconSparkles,
   IconSun,
 } from "@tabler/icons-react"
@@ -26,6 +28,29 @@ export const SECTION_META = {
 }
 
 export const CHANGELOG = [
+  {
+    version: "3.1.1",
+    date: "2026-12-03",
+    title: "Better credentials",
+    sections: [
+      {
+        type: "added",
+        items: [
+          { icon: IconSearch, title: "Find credentials faster", desc: "Search by username, key ID, expiry, website or tag" },
+          { icon: IconCopy, title: "Copy more details", desc: "Copy a username, key ID or cardholder from the item menu" },
+          { icon: IconSparkles, title: "Generate strong secrets", desc: "Create a random password or token while saving a credential" },
+          { icon: IconFolderCog, title: "Credential settings", desc: "Choose whether values can be shown and when copies are cleared" },
+        ],
+      },
+      {
+        type: "fixed",
+        items: [
+          { icon: IconKey, title: "Copying credentials", desc: "Copies now go through the system clipboard and report real failures" },
+          { icon: IconShieldLock, title: "Copy feedback", desc: "QuickPrompt only says Copied when the clipboard has the value" },
+        ],
+      },
+    ],
+  },
   {
     version: "3.1.0",
     date: "2026-11-30",

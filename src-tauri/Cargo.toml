@@ -1,6 +1,6 @@
 [package]
 name = "quickprompt"
-version = "3.1.0"
+version = "3.1.1"
 description = "A simple prompt manager - create, tag, and copy prompts instantly"
 authors = ["Muhammad Bilal Hassan"]
 edition = "2021"
@@ -23,6 +23,7 @@ scrypt = "0.11"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-clipboard-manager = "2.5.0"
 tauri-plugin-dialog = "2"
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-notification = "2"
